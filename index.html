@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RelayLedger | Two addresses, one lead</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6f0;color:#173630;font:16px/1.45 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:26px 4%}header,footer,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header,footer{padding:14px 0;border-bottom:1px solid #c9d4cf}header b{font-size:21px;letter-spacing:-1px}header b:before{content:"⇄";background:#fdd866;color:#143c35;padding:2px 7px;border-radius:8px;margin-right:9px}h1{font:normal clamp(32px,5vw,52px)/1.1 Georgia;margin:34px 0 12px;letter-spacing:-1.4px}p{margin:8px 0 15px}section{border-radius:17px;background:white;padding:22px;border:1px solid #dce1dc;min-width:0}h2{margin:0;font-size:18px}small,dt,.stamp{font:600 12px/1.6 ui-monospace,monospace;letter-spacing:.05em;text-transform:uppercase}dt{color:#5f736c;margin:16px 0 6px}dd{margin:0;display:flex;flex-wrap:wrap;gap:7px}button{cursor:pointer;font:600 14px system-ui;color:#163d34;background:#f4f6f2;border:1px solid #b7ccc2;border-radius:8px;padding:10px 12px}button:hover:enabled{background:#ffdf79;color:#163d34}button:disabled{cursor:auto;opacity:.6}.grid{display:grid;grid-template-columns:1fr 1.25fr;gap:16px;margin:26px 0 16px}.decision{background:#103e37;color:#fff;border:0}.decision h2{font-size:27px;letter-spacing:-.7px;margin:13px 0 5px}.decision small,#rev{color:#fee589}.decision p{color:#daf0e9}.reply{border-left:3px solid #fee589;padding-left:12px;font-style:italic}#draft{background:#215248;border-radius:10px;padding:14px}#review{background:#fdd866;margin-top:12px;border:0}#trace{font:13px/1.5 ui-monospace,monospace;color:#b1dad1;margin:16px 0 0}#history .row{border-top:1px solid #e0e3df;padding:11px 0;font-size:14px}#history{margin-top:16px}footer{font-size:13px;color:#597168;border:none}#reset{background:white}button[data-k=stop]{color:#9b351c}#state{color:#4f635c}
+@media(max-width:700px){.grid{grid-template-columns:1fr}main{padding:12px}section{padding:17px}.row{gap:6px}h1{margin-top:22px}}
+</style>
+<main>
+<header><b>RelayLedger</b><small>Local sandbox · synthetic data</small></header>
+<h1>Should we follow up?</h1>
+<p>Two emails went to the same shop. Try a price request, review the draft, then add an opt-out.</p>
+<div class="grid">
+<section><div class="row"><h2>Add evidence</h2><button id="reset">Reset</button></div>
+<dl>
+<dt>01 / First address</dt><dd><button data-k="A">Bounced</button></dd>
+<dt>02 / Second address</dt><dd><button data-k="D">Delayed</button><button data-k="S">Delivered</button><button data-k="B">Bounced</button></dd>
+<dt>03 / Verified replies</dt><dd><button data-k="price">Price request</button><button data-k="meeting">Meeting</button><button data-k="mixed">Mixed request</button><button data-k="stop">Opt out</button></dd>
+<dt>04 / Noise</dt><dd><button data-k="N">Fake instruction</button><button data-k="X">Wrong recipient</button></dd>
+</dl></section>
+<section class="decision" aria-live="polite"><div class="row"><small>Recommended action</small><small id="rev"></small></div>
+<h2 id="title">Checking evidence…</h2><p id="reason"></p><p class="reply" id="reply" hidden></p>
+<div id="draft" hidden></div><button id="review" data-k="approve" hidden>Mark draft reviewed</button>
+<div id="trace"></div></section>
+</div>
+<section><div class="row"><h2>Decision history</h2><small id="state"></small></div><div id="history"></div></section>
+<footer>Local review only. No sending capability.<span>30 steps per replay · reset anytime</span></footer>
+</main>
+<script>
+const copy={
+ await_evidence:["Wait for evidence","At least one address has no final result. A failure at another address is insufficient."],
+ await_reply:["Wait for a reply","Delivery was reported. That does not establish whether anyone read the message."],
+ wait_for_mail_server:["Wait for the mail server","A temporary delay may resolve on its own."],
+ review_conflict:["Check conflicting reports","The same attempt has both a success and a failure. Inspect the original notices."],
+ verify_alternate_contact:["Check another contact","Both addresses failed. Verify the reports and the recipient before considering outreach."],
+ review_unmatched:["Inspect unmatched notices","Both addresses failed, but a notice could not be linked. Resolve it first."],
+ review_price:["Review a pricing reply","Ask for scope before quoting. No invented prices or commitments."],
+ review_meeting:["Review a scheduling reply","Ask about availability before reserving time."],
+ review_manually:["Read the conversation","Multiple intents or low confidence. A human needs to decide."],
+ suppress_contact:["Do not contact","An opt-out overrides any previous intent. The draft is unavailable."]
+};
+const el=id=>document.getElementById(id);
+let steps=[],busy=false;
+async function render(next){
+ if(busy)return;busy=true;
+ try{
+ const r=await fetch('/decision?'+new URLSearchParams(next.map(k=>['step',k])));
+ if(!r.ok)throw Error();
+ const data=await r.json();steps=next;
+ const [title,reason]=copy[data.action];
+ el('title').textContent=title;el('reason').textContent=reason;
+ el('rev').textContent='REV '+data.revision;
+ el('reply').hidden=!data.replies.length;el('reply').textContent=data.replies.join(' / ');
+ el('draft').hidden=!data.draft;el('draft').textContent=data.draft;
+ el('review').hidden=!data.draft;el('review').textContent=data.approved?'Reviewed · no send':'Mark draft reviewed';
+ for(const b of document.querySelectorAll('[data-k]'))b.disabled=steps.length>=30||(b.id==='review'&&data.approved);
+ el('trace').textContent=data.tools.join(' → ');
+ el('state').textContent=data.unmatched+' unmatched · '+data.sent+' sent';
+ el('history').replaceChildren();
+ if(!steps.length)el('history').textContent='Choose an event above to start.';
+ for(const e of data.log.reverse()){
+ const tr=document.createElement('div');tr.className='row';
+ for(const s of ['v'+e.revision+'   '+e.event,copy[e.action][0]]){
+ const t=document.createElement('span');t.textContent=s;tr.append(t)}
+ el('history').append(tr);}
+ }catch{el('title').textContent='Replay unavailable';el('reason').textContent='Check the local server, then reset.';for(const id of ['draft','reply','review'])el(id).hidden=true}
+ finally{busy=false}
+}
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>render([...steps,b.dataset.k]));
+el('reset').onclick=()=>render([]);render([]);
+</script>
+</html>

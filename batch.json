@@ -1,0 +1,6 @@
+[
+  {"lead":"atelier","attempts":["info","sales"],"events":[["info","bounce"],["sales","delay"],["info","bounce"]],"verified":[]},
+  {"lead":"cove","attempts":["team"],"events":[["team","delivery"]],"verified":["Could we schedule a demo?"]},
+  {"lead":"mill","attempts":["quote"],"events":[["quote","bounce"]],"verified":["What is the price?", "Please unsubscribe."]},
+  {"lead":"studio","attempts":["contact"],"events":[["contact","bounce"],["unknown","delivery"]],"verified":[]}
+]

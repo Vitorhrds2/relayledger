@@ -1,0 +1,1 @@
+{"name":"relayledger","private":true,"type":"module","engines":{"node":">=22.18"},"scripts":{"test":"node --test resume.test.mjs","run":"node workflow.mjs"},"dependencies":{"@future-agi/omega-core":"1.15.3"}}

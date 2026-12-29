@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>RelayLedger · Recovery report</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f4f1;color:#182b31;font:16px/1.45 system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:30px 22px}
+header,summary,article{display:flex;align-items:center;gap:12px}
+header{justify-content:space-between;font-weight:750}header span,i{font:12px/1.5 ui-monospace,monospace;color:#13654d;background:#d7f0e5;padding:4px 9px;border-radius:4px}
+h1{font-size:clamp(30px,5vw,47px);letter-spacing:-.043em;line-height:1.05;margin:36px 0 12px}p{max-width:680px;margin:0 0 20px;color:#43575c}
+article{background:#122f36;color:#c4e8e3;display:grid;grid-template-columns:repeat(4,1fr);padding:23px;border-radius:14px;font-size:14px}
+article b{display:block;font-size:31px;line-height:1.1;color:#aef2d0}
+h2{margin:28px 0 3px;font-size:21px}details{border:1px solid #d8dfdc;border-radius:9px;margin:7px 0;background:white}
+summary{cursor:pointer;padding:14px 16px;list-style:none}summary::-webkit-details-marker{display:none}
+summary b,code{font:13px ui-monospace,monospace;color:#526c78}summary span{margin-left:auto;color:#576c70;font-size:14px}
+summary:after{content:'+';font-size:19px;color:#087358}details[open] summary:after{content:'−'}
+details[open]{border-color:#23836c}section{padding:0 16px 15px}i{display:inline-block;margin:3px}section p{margin:12px 3px 0}
+footer{border-top:1px solid #c9d6d3;margin-top:30px;padding:14px 0;color:#425f64;font-size:14px}
+code{display:block;overflow-wrap:anywhere;margin:6px 0 15px}
+@media(max-width:580px){article{grid-template-columns:1fr 1fr;padding:17px}summary{padding:10px;font-size:14px}summary span{display:none}summary strong{flex:1}main{padding:20px 12px}}
+</style>
+<main><header>RelayLedger <span>✓ Recovery verified</span></header>
+<h1>One queue survived a restart.</h1>
+<p>Omega saved the review queue. We stopped the worker before it could record success, then restarted it. The second write reused the first result, byte for byte.</p>
+<article>@@metrics@@</article>
+<h2>Which conversations need attention?</h2>
+<p>Open a case to inspect the evidence and any suggested reply. This offline rehearsal has no outbound mail connection.</p>
+@@rows@@
+<footer>Observed execution<code>@@trace@@</code>Queue SHA-256<code>@@digest@@</code>Batch identifier<code>@@job@@</code>
+The digest checks file consistency. It does not establish who sent a report or whether a customer read an email.</footer></main></html>

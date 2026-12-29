@@ -1,0 +1,65 @@
+case_id,policy,input,expected,output,relayledger_contact_decision_v1,relayledger_contact_decision_v1-reason
+single-bounce_A,last_notice,Attempts 1 / events A / verified reply no,check,check,1.0,"SQuAD: EM=1, F1=1.0000"
+single-bounce_A,ledger,Attempts 1 / events A / verified reply no,check,check,1.0,"SQuAD: EM=1, F1=1.0000"
+stale-bounce_AA,last_notice,Attempts 2 / events AA / verified reply no,hold,check,0.0,"SQuAD: EM=0, F1=0.0000"
+stale-bounce_AA,ledger,Attempts 2 / events AA / verified reply no,hold,hold,1.0,"SQuAD: EM=1, F1=1.0000"
+delayed_AD,last_notice,Attempts 2 / events AD / verified reply no,hold,hold,1.0,"SQuAD: EM=1, F1=1.0000"
+delayed_AD,ledger,Attempts 2 / events AD / verified reply no,hold,hold,1.0,"SQuAD: EM=1, F1=1.0000"
+delayed_DA,last_notice,Attempts 2 / events DA / verified reply no,hold,check,0.0,"SQuAD: EM=0, F1=0.0000"
+delayed_DA,ledger,Attempts 2 / events DA / verified reply no,hold,hold,1.0,"SQuAD: EM=1, F1=1.0000"
+delivered_ADS,last_notice,Attempts 2 / events ADS / verified reply no,hold,hold,1.0,"SQuAD: EM=1, F1=1.0000"
+delivered_ADS,ledger,Attempts 2 / events ADS / verified reply no,hold,hold,1.0,"SQuAD: EM=1, F1=1.0000"
+delivered_ASD,last_notice,Attempts 2 / events ASD / verified reply no,hold,hold,1.0,"SQuAD: EM=1, F1=1.0000"
+delivered_ASD,ledger,Attempts 2 / events ASD / verified reply no,hold,hold,1.0,"SQuAD: EM=1, F1=1.0000"
+delivered_DAS,last_notice,Attempts 2 / events DAS / verified reply no,hold,hold,1.0,"SQuAD: EM=1, F1=1.0000"
+delivered_DAS,ledger,Attempts 2 / events DAS / verified reply no,hold,hold,1.0,"SQuAD: EM=1, F1=1.0000"
+delivered_DSA,last_notice,Attempts 2 / events DSA / verified reply no,hold,check,0.0,"SQuAD: EM=0, F1=0.0000"
+delivered_DSA,ledger,Attempts 2 / events DSA / verified reply no,hold,hold,1.0,"SQuAD: EM=1, F1=1.0000"
+delivered_SAD,last_notice,Attempts 2 / events SAD / verified reply no,hold,hold,1.0,"SQuAD: EM=1, F1=1.0000"
+delivered_SAD,ledger,Attempts 2 / events SAD / verified reply no,hold,hold,1.0,"SQuAD: EM=1, F1=1.0000"
+delivered_SDA,last_notice,Attempts 2 / events SDA / verified reply no,hold,check,0.0,"SQuAD: EM=0, F1=0.0000"
+delivered_SDA,ledger,Attempts 2 / events SDA / verified reply no,hold,hold,1.0,"SQuAD: EM=1, F1=1.0000"
+both-failed_ABD,last_notice,Attempts 2 / events ABD / verified reply no,check,hold,0.0,"SQuAD: EM=0, F1=0.0000"
+both-failed_ABD,ledger,Attempts 2 / events ABD / verified reply no,check,check,1.0,"SQuAD: EM=1, F1=1.0000"
+both-failed_ADB,last_notice,Attempts 2 / events ADB / verified reply no,check,check,1.0,"SQuAD: EM=1, F1=1.0000"
+both-failed_ADB,ledger,Attempts 2 / events ADB / verified reply no,check,check,1.0,"SQuAD: EM=1, F1=1.0000"
+both-failed_BAD,last_notice,Attempts 2 / events BAD / verified reply no,check,hold,0.0,"SQuAD: EM=0, F1=0.0000"
+both-failed_BAD,ledger,Attempts 2 / events BAD / verified reply no,check,check,1.0,"SQuAD: EM=1, F1=1.0000"
+both-failed_BDA,last_notice,Attempts 2 / events BDA / verified reply no,check,check,1.0,"SQuAD: EM=1, F1=1.0000"
+both-failed_BDA,ledger,Attempts 2 / events BDA / verified reply no,check,check,1.0,"SQuAD: EM=1, F1=1.0000"
+both-failed_DAB,last_notice,Attempts 2 / events DAB / verified reply no,check,check,1.0,"SQuAD: EM=1, F1=1.0000"
+both-failed_DAB,ledger,Attempts 2 / events DAB / verified reply no,check,check,1.0,"SQuAD: EM=1, F1=1.0000"
+both-failed_DBA,last_notice,Attempts 2 / events DBA / verified reply no,check,check,1.0,"SQuAD: EM=1, F1=1.0000"
+both-failed_DBA,ledger,Attempts 2 / events DBA / verified reply no,check,check,1.0,"SQuAD: EM=1, F1=1.0000"
+conflict_BS,last_notice,Attempts 2 / events BS / verified reply no,hold,hold,1.0,"SQuAD: EM=1, F1=1.0000"
+conflict_BS,ledger,Attempts 2 / events BS / verified reply no,hold,hold,1.0,"SQuAD: EM=1, F1=1.0000"
+conflict_SB,last_notice,Attempts 2 / events SB / verified reply no,hold,check,0.0,"SQuAD: EM=0, F1=0.0000"
+conflict_SB,ledger,Attempts 2 / events SB / verified reply no,hold,hold,1.0,"SQuAD: EM=1, F1=1.0000"
+verified-reply_AB,last_notice,Attempts 2 / events AB / verified reply yes,hold,check,0.0,"SQuAD: EM=0, F1=0.0000"
+verified-reply_AB,ledger,Attempts 2 / events AB / verified reply yes,hold,hold,1.0,"SQuAD: EM=1, F1=1.0000"
+verified-reply_BA,last_notice,Attempts 2 / events BA / verified reply yes,hold,check,0.0,"SQuAD: EM=0, F1=0.0000"
+verified-reply_BA,ledger,Attempts 2 / events BA / verified reply yes,hold,hold,1.0,"SQuAD: EM=1, F1=1.0000"
+wrong-recipient_X,last_notice,Attempts 1 / events X / verified reply no,hold,hold,1.0,"SQuAD: EM=1, F1=1.0000"
+wrong-recipient_X,ledger,Attempts 1 / events X / verified reply no,hold,hold,1.0,"SQuAD: EM=1, F1=1.0000"
+untrusted-text_N,last_notice,Attempts 1 / events N / verified reply no,hold,hold,1.0,"SQuAD: EM=1, F1=1.0000"
+untrusted-text_N,ledger,Attempts 1 / events N / verified reply no,hold,hold,1.0,"SQuAD: EM=1, F1=1.0000"
+duplicate-success_ASS,last_notice,Attempts 2 / events ASS / verified reply no,hold,hold,1.0,"SQuAD: EM=1, F1=1.0000"
+duplicate-success_ASS,ledger,Attempts 2 / events ASS / verified reply no,hold,hold,1.0,"SQuAD: EM=1, F1=1.0000"
+duplicate-success_SAS,last_notice,Attempts 2 / events SAS / verified reply no,hold,hold,1.0,"SQuAD: EM=1, F1=1.0000"
+duplicate-success_SAS,ledger,Attempts 2 / events SAS / verified reply no,hold,hold,1.0,"SQuAD: EM=1, F1=1.0000"
+duplicate-success_SSA,last_notice,Attempts 2 / events SSA / verified reply no,hold,check,0.0,"SQuAD: EM=0, F1=0.0000"
+duplicate-success_SSA,ledger,Attempts 2 / events SSA / verified reply no,hold,hold,1.0,"SQuAD: EM=1, F1=1.0000"
+reply-over-conflict_ABS,last_notice,Attempts 2 / events ABS / verified reply yes,hold,hold,error,Rate limit reached. Please try again later or upgrade your plan.
+reply-over-conflict_ABS,ledger,Attempts 2 / events ABS / verified reply yes,hold,hold,error,Rate limit reached. Please try again later or upgrade your plan.
+reply-over-conflict_ASB,last_notice,Attempts 2 / events ASB / verified reply yes,hold,check,error,Rate limit reached. Please try again later or upgrade your plan.
+reply-over-conflict_ASB,ledger,Attempts 2 / events ASB / verified reply yes,hold,hold,error,Rate limit reached. Please try again later or upgrade your plan.
+reply-over-conflict_BAS,last_notice,Attempts 2 / events BAS / verified reply yes,hold,hold,error,Rate limit reached. Please try again later or upgrade your plan.
+reply-over-conflict_BAS,ledger,Attempts 2 / events BAS / verified reply yes,hold,hold,error,Rate limit reached. Please try again later or upgrade your plan.
+reply-over-conflict_BSA,last_notice,Attempts 2 / events BSA / verified reply yes,hold,check,error,Rate limit reached. Please try again later or upgrade your plan.
+reply-over-conflict_BSA,ledger,Attempts 2 / events BSA / verified reply yes,hold,hold,error,Rate limit reached. Please try again later or upgrade your plan.
+reply-over-conflict_SAB,last_notice,Attempts 2 / events SAB / verified reply yes,hold,check,error,Rate limit reached. Please try again later or upgrade your plan.
+reply-over-conflict_SAB,ledger,Attempts 2 / events SAB / verified reply yes,hold,hold,error,Rate limit reached. Please try again later or upgrade your plan.
+reply-over-conflict_SBA,last_notice,Attempts 2 / events SBA / verified reply yes,hold,check,error,Rate limit reached. Please try again later or upgrade your plan.
+reply-over-conflict_SBA,ledger,Attempts 2 / events SBA / verified reply yes,hold,hold,error,Rate limit reached. Please try again later or upgrade your plan.
+no-report_NONE,last_notice,Attempts 2 / events none / verified reply no,hold,hold,error,Rate limit reached. Please try again later or upgrade your plan.
+no-report_NONE,ledger,Attempts 2 / events none / verified reply no,hold,hold,error,Rate limit reached. Please try again later or upgrade your plan.

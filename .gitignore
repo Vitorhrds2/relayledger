@@ -1,0 +1,13 @@
+node_modules/
+runs/
+__pycache__/
+*.pyc
+.env*
+*.eml
+attempts.csv
+verified.txt
+mail/
+Recovery.html
+
+trace-output/
+.venv/

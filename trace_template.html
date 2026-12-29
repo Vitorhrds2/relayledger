@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>RelayLedger · Approval audit</title>
+<style>
+*{box-sizing:border-box}body{background:#eff2ed;color:#193530;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0}main{max-width:1190px;margin:auto;padding:30px}header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header strong{font-size:21px;letter-spacing:-.7px}header strong:before{content:"";display:inline-block;width:9px;height:17px;background:#128767;box-shadow:6px -4px #afe8ae;transform:skew(-16deg);margin-right:15px}
+small,td:first-child,code,footer{font:13px/1.4 ui-monospace,Menlo,monospace}small{letter-spacing:.05em;text-transform:uppercase;color:#49615c}h1{font-size:clamp(30px,4.3vw,52px);letter-spacing:-.047em;line-height:1.04;margin:30px 0 12px}p{margin:0 0 22px;color:#435e58;max-width:76ch}
+section{background:white;border:1px solid #d1ddd6;border-radius:18px;overflow:hidden}
+.bar{background:#123932;color:white;padding:15px 22px;display:flex;flex-wrap:wrap;gap:9px 25px;align-items:center}
+.bar b{margin-right:auto}.bar code{color:#b9f3c3}.flow{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{padding:10px 15px;border-bottom:1px solid #e4eae5;font-size:14px}td:first-child,th:first-child{padding-left:22px;color:#59726a}thead th{background:#f7f9f7;color:#5b706b;font-size:12px}tr:last-child td,tr:last-child th{border-bottom:none}tbody tr:nth-child(6){background:#fff8ea}tbody tr:last-child{background:#effdf4}td span{display:inline-block;padding:3px 10px;border-radius:8px;font-size:13px;font-weight:600;color:#50635e;background:#eff2ed}.pass{color:#055f4c;background:#dcf6e7}.hold{color:#814510;background:#ffedc4}
+aside{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:19px 0}article{padding:20px 22px;border:1px solid #d1ddd6;border-radius:16px;background:#fff}h2{margin:5px 0 8px;font-size:22px;letter-spacing:-.03em}article p{margin:0;font-size:15px}.score{display:grid;grid-template-columns:100px 1fr 65px;align-items:center;gap:12px;font-size:14px;margin:9px 0}.track{background:#e6eee9;border-radius:10px;height:9px;overflow:hidden}.track b{display:block;height:100%;background:#128767}#base{background:#8eaaa1}footer{overflow-wrap:anywhere;color:#516761}
+@media(max-width:850px){aside{grid-template-columns:1fr}main{padding:18px}.score{grid-template-columns:92px 1fr 51px}}@media print{body{background:white}main{padding:0}.flow{overflow:visible}th,td{padding:7px 6px}*{print-color-adjust:exact}}
+</style>
+<main>
+<header><strong>RelayLedger</strong><small>Decision audit &nbsp; / &nbsp; Synthetic conversation</small></header>
+<h1>When does an approval expire?</h1>
+<p>A salesperson reviews a price reply. An old bounce arrives twice. Then the second address fails and the customer opts out. Follow the evidence revision through the seven events.</p>
+<section>
+<div class="bar"><b>Future AGI traceAI &nbsp; · &nbsp; Local capture</b><code>1 AGENT / 7 CHAIN</code><code>{{ms}} ms</code><code>{{sent}} sent</code></div>
+<div class="flow" tabindex="0" role="region" aria-label="Scrollable decision timeline">
+<table aria-label="Seven events from one local trace"><thead><tr><th>Step</th><th>Observed event</th><th>Revision</th><th>Decision</th><th>Draft status</th><th>Duration</th></tr></thead><tbody>{{rows}}</tbody></table></div>
+</section>
+<aside><article><small>What changed</small><h2>Same draft, different evidence</h2><p>The duplicate at step 5 keeps revision 3. A new bounce at step 6 cancels approval even though the suggested reply stays the same. The opt-out then removes the draft. There is no send function.</p></article>
+<article><small>Future AGI · Hosted evaluation exports</small><div class="score">Last notice<div class="track"><b id="base" style="width:calc(100% * {{base}} / 32)"></b></div><b>{{base}} / 32</b></div>
+<div class="score">RelayLedger<div class="track"><b style="width:calc(100% * {{current}} / 32)"></b></div><b>{{current}} / 32</b></div>
+<p>Correct contact decisions across 32 orderings of 12 synthetic cases. {{original}} initial scores and {{recovered}} retries. These tests measure contact policy separately from the trace above.</p></article></aside>
+<footer><span>Trace {{trace_id}}</span><span>fi-instrumentation-otel {{sdk}} · In-memory exporter</span></footer>
+</main></html>
