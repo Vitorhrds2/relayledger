@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>RelayLedger · Delivery lab</title>
+<style>
+*{box-sizing:border-box}body{--ink:#102f37;--teal:#006355;--rust:#a53517;--line:#bfcbc4;margin:0;background:#f8f6ef;color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+main{max-width:1150px;margin:auto;padding:0 4% 32px}header,footer,.row,.tabs,.track,.logo{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{border-bottom:2px solid;padding:14px 0}footer{padding-top:16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.logo{font:bold 25px Georgia;letter-spacing:-1px}.logo i{width:6px;height:21px;transform:skew(-19deg);background:#ce5229;box-shadow:9px 0 #ce5229,18px 0 #ce5229;margin:0 16px 0 4px}
+a{color:var(--teal);text-underline-offset:4px;font-weight:600}button{cursor:pointer;background:none;color:inherit;font:inherit;border:0;min-height:44px}button:focus-visible,a:focus-visible{outline:3px solid #cf591a;outline-offset:3px}
+.tabs{gap:0}.tabs button{font:600 14px monospace;width:46px}.tabs [aria-pressed=true]{text-decoration:underline 3px #d25021;text-underline-offset:7px}
+h1,p,h2{margin:0}h1{font:normal clamp(36px,4.5vw,65px)/1.06 Georgia;letter-spacing:-.047em;margin:12px 0 14px;text-wrap:balance}small,.stamp,.id{font:600 12px/1.45 ui-monospace,monospace;letter-spacing:.07em;text-transform:uppercase}
+.intro{display:grid;grid-template-columns:1fr 205px;align-items:center;gap:36px;padding:32px 0}.intro p{max-width:675px;color:#425b60}.intro small{color:var(--teal)}
+.metric{border-left:1px solid var(--line);padding-left:24px;font-size:15px}.metric strong{display:block;color:var(--rust);font:italic 64px/1 Georgia;letter-spacing:-.05em;margin-bottom:9px}
+.board{border-radius:15px;background:#103039;color:white;padding:22px 26px 26px;box-shadow:0 8px 22px #0c2d3312}.stamp{color:#bcded4}.track{margin-top:20px;gap:12px}.stage{flex:1;min-width:0;background:#1b424c;padding:14px 16px;border-radius:8px;position:relative;border-top:3px solid var(--accent)}
+.stage b{display:block;font:normal 23px/1.15 Georgia;letter-spacing:-.02em;margin:8px 0 5px}.stage span{color:#ccdddb;font-size:14px}.stage small{color:var(--accent)}.stage.A{--accent:#ffac83}.stage.D{--accent:#ffdc82}.stage.S{--accent:#8fe3be}
+.arrow{color:#b2cbc8}.bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;margin:20px 0 0}
+.bar button{border:1px solid #66858d;min-width:66px;border-radius:6px;letter-spacing:2px;font:600 15px monospace}.bar button:hover{border-color:white}.bar [aria-pressed=true]{color:var(--ink);background:#fff8e3;border-color:#fff8e3}.bar .next{width:auto;font:600 14px system-ui;padding:0 15px;letter-spacing:0;margin-left:8px}
+.comparison{display:grid;grid-template-columns:1fr 1fr;margin:24px 0;gap:28px}.result{border-top:1px solid var(--line);padding-top:13px}.result h2{font:normal 27px/1.14 Georgia;letter-spacing:-.02em;margin:7px 0}.result p{font-size:15px;color:#425b60}.result small{color:var(--teal)}.warn h2,.warn small{color:var(--rust)}.explain{font-size:14px;color:#425b60;margin-bottom:20px}
+@media(prefers-reduced-motion:no-preference){.stage{animation:enter .25s ease-out both}.stage:nth-child(3){animation-delay:75ms}.stage:nth-child(5){animation-delay:150ms}@keyframes enter{from{opacity:.2;transform:translateY(-5px)}}}
+@media(max-width:780px){.intro{grid-template-columns:1fr;gap:12px;padding:20px 0}.metric{display:flex;align-items:center;gap:12px;padding:0;border:0}.metric strong{font-size:36px;white-space:nowrap;margin:0}.board{padding:18px}.stage{padding:11px}.stage b{font-size:20px}.bar .next{margin:0}}
+@media(max-width:630px){body{font-size:16px}h1{font-size:35px}.track{display:grid;gap:7px;margin-top:12px}.arrow{display:none}.stage{border-top:0;border-left:3px solid var(--accent);display:grid;grid-template-columns:49px 1fr;align-items:center;gap:3px 8px}.stage b{margin:0}.stage span{grid-column:2}.bar{display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px}.bar .next{grid-column:1/-1}.comparison{grid-template-columns:1fr;gap:17px}.logo{font-size:22px}.stamp{font-size:11px}.id{white-space:nowrap}footer{font-size:14px}.tabs button{width:42px}}
+</style>
+<main>
+<header><div class="logo"><i></i>RelayLedger</div><div class="tabs"><button id="en" lang="en">EN</button><button id="pt" lang="pt-BR">PT</button></div></header>
+<div class="intro"><div><small id="eyebrow"></small><h1 id="title"></h1><p id="lead"></p></div><div class="metric"><strong>2 / 6</strong><div id="stat"></div></div></div>
+<div class="board"><div class="row"><span class="stamp" id="label"></span><span class="id" id="number"></span></div>
+<div id="events" class="track"></div><div id="picker" class="bar"></div></div>
+<div class="comparison" aria-live="polite" aria-atomic="true"><div class="result" id="first"><small id="baseline"></small><h2 id="naive"></h2><p id="why"></p></div><div class="result"><small id="ledger"></small><h2 id="wait"></h2><p id="reason"></p></div></div>
+<p class="explain" id="scope"></p>
+<footer><a id="more" href="lab.html"></a><a id="src" href="https://github.com/Vitorhrds2/relayledger/tree/78b369cfd0c6cdb003a643ec251879a70ab51d87"></a></footer>
+</main>
+<script>
+const cases=[{"id": "DSA", "check": true, "wait": true}, {"id": "DAS", "check": false, "wait": true}, {"id": "ADS", "check": false, "wait": true}, {"id": "ASD", "check": false, "wait": true}, {"id": "SAD", "check": false, "wait": true}, {"id": "SDA", "check": true, "wait": true}];
+const copy={
+ en:{eyebrow:"Email delivery lab   /   Synthetic data",title:"One buyer, two addresses. Should you follow up?",lead:"A buyer corrects their email address. The second message is delivered, but an old bounce can arrive later. Change the order of the three reports to see how the decision changes.",stat:"orders prompt a needless address check if only the last report counts.",label:"Report arrival order",A:["Bounced","First address"],D:["Delayed","Second address"],S:["Delivered","Second address"],next:"Next order →",baseline:"Last report only",ledger:"RelayLedger   /   Full history",wait:"Wait for a reply",reason:"The delivery belongs to the corrected address. The bounce belongs to the old one. Neither a stale delay nor the bounce cancels that delivery.",check:"Check another address",hold:"Hold off",wrong:"The last report is a bounce. This rule misses the successful delivery to the corrected address.",delay:"The delay happens to block a new attempt, but the rule has lost the delivery report.",good:"The delivery arrived last, so this rule reaches the right decision for this order.",scope:"Six precomputed replays of three simulated reports. No messages are sent. A delivery notice does not establish inbox placement or a human reply.",more:"Explore all 32 cases and crash recovery →",src:"Python source ↗"},
+ pt:{eyebrow:"Laboratório de e-mail   /   Dados fictícios",title:"Dois endereços, um cliente. Vale insistir?",lead:"Um cliente corrige o e-mail. A segunda mensagem chega, mas o aviso de falha do endereço antigo pode vir depois. Mude a ordem dos três avisos e compare as decisões.",stat:"ordens levam a uma busca desnecessária por outro endereço ao considerar só o último aviso.",label:"Ordem de chegada dos avisos",A:["Falha","Primeiro endereço"],D:["Atraso","Segundo endereço"],S:["Entrega","Segundo endereço"],next:"Próxima ordem →",baseline:"Só o último aviso",ledger:"RelayLedger   /   Histórico completo",wait:"Aguardar resposta",reason:"A entrega corresponde ao endereço corrigido. A falha pertence ao antigo. Um aviso de atraso ou falha que chegue depois não anula a entrega.",check:"Procurar outro endereço",hold:"Não insistir",wrong:"O último aviso indica falha. A regra ignora que a mensagem já chegou ao endereço corrigido.",delay:"O aviso de atraso evita uma nova tentativa por acaso. A regra perdeu a informação de entrega.",good:"Como a entrega chegou por último, a regra acerta a decisão nesta ordem.",scope:"Seis simulações pré-calculadas com três avisos fictícios. Nenhuma mensagem é enviada. O aviso de entrega não comprova entrada na caixa principal nem resposta humana.",more:"Explorar 32 casos e recuperação após falha (EN) →",src:"Código Python ↗"}};
+const $=id=>document.getElementById(id),el=(tag,str)=>{const x=document.createElement(tag);x.textContent=str;return x};
+let loc=location.hash==='#pt'?'pt':'en', idx=0;
+const selectors=cases.map(({id},i)=>{const b=el('button',id);b.onclick=()=>{idx=i;paint()};$('picker').append(b);return b});
+const next=el('button','');next.className='next';next.onclick=()=>{idx=(idx+1)%cases.length;paint()};$('picker').append(next);
+function paint(){
+ const t=copy[loc], c=cases[idx]; document.documentElement.lang=loc==='pt'?'pt-BR':'en';
+ for(const k of ['eyebrow','title','lead','stat','label','baseline','ledger','wait','reason','scope','more','src'])$(k).textContent=t[k];
+ for(const k of ['pt','en']){$(k).setAttribute('aria-pressed',k===loc);$(k).onclick=()=>{loc=k;location.hash=k;paint()}}
+ next.textContent=t.next;
+ $('number').textContent='0'+(idx+1)+' / 06';
+ selectors.forEach((b,i)=>{b.setAttribute('aria-pressed',i===idx);b.setAttribute('aria-label',cases[i].id+' · '+[...cases[i].id].map(k=>t[k][0]).join(', '))});
+ $('events').replaceChildren();[...c.id].forEach((k,i)=>{const b=el('div','');b.className='stage '+k;b.append(el('small','0'+(i+1)+' / '+k),el('b',t[k][0]),el('span',t[k][1]));if(i){const a=el('span','→');a.className='arrow';$('events').append(a)}$('events').append(b)});
+ $('first').classList.toggle('warn',c.check);$('naive').textContent=c.check?t.check:t.hold;$('why').textContent=c.check?t.wrong:c.id.endsWith('D')?t.delay:t.good;
+}
+window.onhashchange=()=>{const x=location.hash==='#pt'?'pt':'en';if(loc!==x){loc=x;paint()}};paint();
+</script></html>

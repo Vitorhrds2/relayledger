@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>RelayLedger | The interrupted inbox</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f1e8;color:#222b26;font:17px/1.5 system-ui,sans-serif;--red:#a5301b;--sage:#1c5948;--rule:#bcb9ad}
+main{max-width:1140px;margin:auto;padding:0 5% 42px}header,footer,.stripe{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:21px 0 14px;border-bottom:3px solid}header strong{font: bold 24px Georgia;letter-spacing:-1px}
+.mark{display:inline-block;vertical-align:middle;transform:skew(-22deg);height:21px;width:7px;background:var(--red);box-shadow:10px 0 var(--red),20px 0 var(--red);margin:0 28px 4px 5px}
+small,summary,b,.mono,footer{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.05em;text-transform:uppercase}
+h1,h2,h3,p{margin:0}h1,h2,h3{font:normal clamp(38px,5vw,72px)/1.02 Georgia,serif;letter-spacing:-.047em;text-wrap:balance}
+h1{max-width:940px;margin:30px 0 16px}em{color:var(--red)}h2{font-size:clamp(33px,4vw,48px)}h3{font-size:32px;letter-spacing:-1px}
+.lead{max-width:720px;color:#48524d}nav{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 20px}
+button,select{font:600 15px/1.4 system-ui;color:inherit;background:transparent;border:1px solid #787e73;border-radius:4px;min-height:44px;padding:10px 15px;cursor:pointer;max-width:100%}
+button:hover,select:hover{background:#e4e6da}button[aria-pressed=true]{background:#20332b;color:white;border-color:#20332b}
+:focus-visible{outline:3px solid #0653bd;outline-offset:4px}a{color:var(--sage);text-underline-offset:4px}
+section{display:grid;grid-template-columns:1.23fr 1fr;gap:6%;align-items:start}
+ol{list-style:none;padding:0;margin:0}li{display:grid;grid-template-columns:48px 1fr;gap:8px;position:relative;padding:9px 0 21px}
+li:before{content:'';position:absolute;top:32px;bottom:-17px;left:16px;border-left:1px solid #848e83}li:last-child:before{display:none}
+li span{width:33px;height:33px;line-height:31px;text-align:center;z-index:1;background:#f5f1e8;border:1px solid #879087;border-radius:50%;font-size:14px}
+li:nth-child(2) span{background:var(--red);color:white;border-color:var(--red)}
+li small{color:#515f54;display:block;margin:3px 0 5px}li p{font:22px/1.26 Georgia}
+article{background:#fffdf8;padding:24px 26px 27px;border-top:4px solid var(--sage);box-shadow:0 8px 18px #49402a12;position:relative;min-width:0}
+article:after{position:absolute;content:'';left:0;right:0;bottom:-8px;height:9px;background:linear-gradient(135deg,#fffdf8 50%,transparent 51%) 0 0/16px 9px repeat-x,linear-gradient(-135deg,#fffdf8 50%,transparent 51%) 0 0/16px 9px repeat-x}
+article h3{color:var(--sage);margin:15px 0 9px}
+article p,.hint{font-size:15px;color:#46524c}.counts{padding:12px 0;margin:17px 0;border-block:1px dashed var(--rule)}
+summary{cursor:pointer;padding:6px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.55 ui-monospace,monospace;margin:9px 0}
+.lab{margin-top:43px;border-top:1px solid #252e27;padding:24px 0 0}.lab small{display:block;margin-bottom:9px;color:var(--red)}
+.lab p{margin:14px 0}.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:20px 0}
+.tools label{font-size:15px;font-weight:600}select{background:#fffcf4}
+#sequence{min-height:63px;border-block:1px solid var(--rule);padding:14px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#sequence span{padding:3px 8px;background:#e5e0d4;border-radius:2px;font:15px/1.55 system-ui}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:18px 0}
+.outcome{padding-left:12px;border-left:4px solid var(--sage)}.wrong{border-color:var(--red)}.outcome strong{display:block;color:var(--sage);font:25px/1.2 Georgia;margin:6px 0}.wrong strong{color:var(--red)}
+footer{margin-top:32px;border-top:1px solid var(--rule);padding-top:17px;font-size:11px}
+@media(max-width:700px){section,.compare{grid-template-columns:1fr;gap:16px}main{padding-inline:6%}h1{margin-top:22px}header{gap:5px}article{padding:19px 16px}nav button{font-size:14px;padding:8px 10px}li p{font-size:20px}.counts{font-size:11px;gap:5px}.tools select{width:100%}}
+@media(prefers-reduced-motion:no-preference){.arrive{animation:enter .24s ease-out}@keyframes enter{from{opacity:.5;transform:translateY(-6px)}}}
+@media print{body{background:white;font-size:12px}nav,.tools{display:none}section,.compare,article{break-inside:avoid}h1{font-size:36px}}
+.work{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(16px,4vw,44px);margin-top:24px;align-items:start}
+fieldset{border:none;margin:0 0 14px;padding:0;min-width:0}
+legend{font:600 15px system-ui;padding:0;margin-bottom:5px}
+.work button{margin:3px 5px 3px 0;padding:9px 12px;font-size:14px}
+.work button:disabled{opacity:.52;cursor:default}
+.ticket{background:#1b352e;color:#f8f7ea;padding:clamp(15px,2vw,28px);border-radius:4px}
+.ticket button{color:inherit;border-color:#91afa1}
+.ticket button:enabled:hover{color:#183629;background:#e0efdc}
+.ticket button:focus-visible{outline-color:#f9bf83}
+.ticket h3{color:#c6efc5}
+.ticket p{font-size:16px}
+#ignored{color:#ffdeac;font-size:14px}#ignored:empty{display:none}
+#history{margin:12px 0 20px;border-block:1px solid #507366;padding-block:10px;font:14px/1.65 ui-monospace,monospace;overflow-wrap:anywhere}
+@media(max-width:760px){.work{grid-template-columns:1fr;gap:5px}fieldset{margin-bottom:7px}.work button{padding:7px 10px}.work{margin-top:12px}}
+</style><main>
+<header><a href="./" style="color:inherit">← Six orders</a><strong><i class="mark"></i>RelayLedger</strong><small>Field test &nbsp; / &nbsp; 30 Dec 2026 &nbsp; · &nbsp; Synthetic data</small></header>
+<h1>The worker stopped.<br>Should the team <em>still reply?</em></h1>
+<p class="lead">Explore three recorded interruptions in a sales inbox. The worker can prepare a draft for review. It has no way to send mail.</p>
+<nav aria-label="Recorded runs"><button aria-pressed="true">Buyer opts out</button><button aria-pressed="false">Quote request</button><button aria-pressed="false">Call request</button></nav>
+<section aria-live="polite" aria-atomic="true"><ol id="path"></ol>
+<article><div class="stripe"><b>Decision receipt</b><small id="num"></small></div><h3 id="action"></h3><p id="why"></p>
+<div class="stripe mono counts" id="counts"></div><details id="details"><summary>Inspect recorded output</summary><pre id="raw"></pre></details></article></section>
+<div class="lab" id="desk"><small>02 &nbsp; / &nbsp; Decision desk</small>
+<h2>Would you follow up?</h2>
+<p class="lead">Two messages went to different addresses for one buyer. Add notices in any order and see what the team should do next.</p>
+<div class="work">
+<div><fieldset><legend>Address one</legend><button data-key="A">Bounced</button></fieldset>
+<fieldset><legend>Address two</legend><button data-key="D">Delayed</button><button data-key="B">Bounced</button><button data-key="S">Delivered</button></fieldset>
+<fieldset><legend>Other evidence</legend><button data-key="R">Verified reply</button><button data-key="X">Unknown recipient</button><button data-key="N">Untrusted text</button></fieldset></div>
+<div class="ticket"><div aria-live="polite" aria-atomic="true"><b id="size"></b><div id="history"></div><h3 id="verdict"></h3><p id="explain"></p><p id="ignored"></p></div>
+<div class="actions"><button id="undo">Undo</button><button id="clear">Clear</button><button id="example">Load conflict</button></div></div>
+</div>
+<p class="hint">Offline simulator. Decisions come from a table computed with the Python engine for these two synthetic attempts. Repeated notices stay visible but count once for the decision. No messages leave this page.</p></div>
+<div class="lab"><small>03 &nbsp; / &nbsp; Delivery reports</small><h2>What the last notice misses</h2>
+<p class="lead">Should a person check another address? Reading just the latest notice matched 18 of 32 expected decisions. Using the full history matched all 32. Pick any sequence to see the difference.</p>
+<div class="tools"><label for="scenario">Recorded sequence</label><select id="scenario"></select><button id="next">Next mismatch →</button></div>
+<div aria-live="polite"><div id="sequence"></div><div class="compare" id="results"></div><p id="reason"></p></div>
+<p class="hint">12 synthetic scenarios in 32 event orders. The baseline suggested 12 unnecessary checks and missed two. These results measure decisions on this set only. No sales or delivery rates were measured.</p>
+<details><summary>How to reproduce the evidence</summary><p>From the linked commit, use Python 3.10+ and Node 22.18+ on macOS or Linux. Install dependencies once. Run each command separately. The worker actually stops. This page replays the saved results offline.</p>
+<pre>npm ci --ignore-scripts --no-audit --no-fund
+python3 -B interrupt_demo.py --withdraw
+python3 -B interrupt_demo.py
+python3 -B interrupt_demo.py --question "Could we schedule a call for next Tuesday?"
+python3 -B verify_hosted.py</pre>
+<p>The call replay uses a separate local observer. It stopped the worker after the decision and before the receipt. The recovered queue matched an uninterrupted control byte for byte. The commands above exercise the same workflow. Two earlier trials missed the checkpoint and a separate control timed out. All three are excluded. The harness stops without claiming recovery if it misses the checkpoint. 50 original and 14 recovered scores from the Future AGI export were checked locally. This companion was built with Codex assistance. It does not connect to a real mailbox.</p></details>
+</div><footer><a href="https://github.com/Vitorhrds2/relayledger/tree/78b369cfd0c6cdb003a643ec251879a70ab51d87" rel="noreferrer">View source · 78b369c ↗</a><span>Vitor Hugo Rodrigues dos Santos</span></footer></main>
+<script>
+const data={"cases":[{"id":"single-bounce_A","attempts":1,"events":"A","verified_reply":false,"actual":"verify_alternate_contact","last":"check","full":"check","expected":"check"},{"id":"stale-bounce_AA","attempts":2,"events":"AA","verified_reply":false,"actual":"await_evidence","last":"check","full":"hold","expected":"hold"},{"id":"delayed_AD","attempts":2,"events":"AD","verified_reply":false,"actual":"wait_for_mail_server","last":"hold","full":"hold","expected":"hold"},{"id":"delayed_DA","attempts":2,"events":"DA","verified_reply":false,"actual":"wait_for_mail_server","last":"check","full":"hold","expected":"hold"},{"id":"delivered_ADS","attempts":2,"events":"ADS","verified_reply":false,"actual":"await_reply","last":"hold","full":"hold","expected":"hold"},{"id":"delivered_ASD","attempts":2,"events":"ASD","verified_reply":false,"actual":"await_reply","last":"hold","full":"hold","expected":"hold"},{"id":"delivered_DAS","attempts":2,"events":"DAS","verified_reply":false,"actual":"await_reply","last":"hold","full":"hold","expected":"hold"},{"id":"delivered_DSA","attempts":2,"events":"DSA","verified_reply":false,"actual":"await_reply","last":"check","full":"hold","expected":"hold"},{"id":"delivered_SAD","attempts":2,"events":"SAD","verified_reply":false,"actual":"await_reply","last":"hold","full":"hold","expected":"hold"},{"id":"delivered_SDA","attempts":2,"events":"SDA","verified_reply":false,"actual":"await_reply","last":"check","full":"hold","expected":"hold"},{"id":"both-failed_ABD","attempts":2,"events":"ABD","verified_reply":false,"actual":"verify_alternate_contact","last":"hold","full":"check","expected":"check"},{"id":"both-failed_ADB","attempts":2,"events":"ADB","verified_reply":false,"actual":"verify_alternate_contact","last":"check","full":"check","expected":"check"},{"id":"both-failed_BAD","attempts":2,"events":"BAD","verified_reply":false,"actual":"verify_alternate_contact","last":"hold","full":"check","expected":"check"},{"id":"both-failed_BDA","attempts":2,"events":"BDA","verified_reply":false,"actual":"verify_alternate_contact","last":"check","full":"check","expected":"check"},{"id":"both-failed_DAB","attempts":2,"events":"DAB","verified_reply":false,"actual":"verify_alternate_contact","last":"check","full":"check","expected":"check"},{"id":"both-failed_DBA","attempts":2,"events":"DBA","verified_reply":false,"actual":"verify_alternate_contact","last":"check","full":"check","expected":"check"},{"id":"conflict_BS","attempts":2,"events":"BS","verified_reply":false,"actual":"review_conflict","last":"hold","full":"hold","expected":"hold"},{"id":"conflict_SB","attempts":2,"events":"SB","verified_reply":false,"actual":"review_conflict","last":"check","full":"hold","expected":"hold"},{"id":"verified-reply_AB","attempts":2,"events":"AB","verified_reply":true,"actual":"review_reply","last":"check","full":"hold","expected":"hold"},{"id":"verified-reply_BA","attempts":2,"events":"BA","verified_reply":true,"actual":"review_reply","last":"check","full":"hold","expected":"hold"},{"id":"wrong-recipient_X","attempts":1,"events":"X","verified_reply":false,"actual":"await_evidence","last":"hold","full":"hold","expected":"hold"},{"id":"untrusted-text_N","attempts":1,"events":"N","verified_reply":false,"actual":"await_evidence","last":"hold","full":"hold","expected":"hold"},{"id":"duplicate-success_ASS","attempts":2,"events":"ASS","verified_reply":false,"actual":"await_reply","last":"hold","full":"hold","expected":"hold"},{"id":"duplicate-success_SAS","attempts":2,"events":"SAS","verified_reply":false,"actual":"await_reply","last":"hold","full":"hold","expected":"hold"},{"id":"duplicate-success_SSA","attempts":2,"events":"SSA","verified_reply":false,"actual":"await_reply","last":"check","full":"hold","expected":"hold"},{"id":"reply-over-conflict_ABS","attempts":2,"events":"ABS","verified_reply":true,"actual":"review_reply","last":"hold","full":"hold","expected":"hold"},{"id":"reply-over-conflict_ASB","attempts":2,"events":"ASB","verified_reply":true,"actual":"review_reply","last":"check","full":"hold","expected":"hold"},{"id":"reply-over-conflict_BAS","attempts":2,"events":"BAS","verified_reply":true,"actual":"review_reply","last":"hold","full":"hold","expected":"hold"},{"id":"reply-over-conflict_BSA","attempts":2,"events":"BSA","verified_reply":true,"actual":"review_reply","last":"check","full":"hold","expected":"hold"},{"id":"reply-over-conflict_SAB","attempts":2,"events":"SAB","verified_reply":true,"actual":"review_reply","last":"check","full":"hold","expected":"hold"},{"id":"reply-over-conflict_SBA","attempts":2,"events":"SBA","verified_reply":true,"actual":"review_reply","last":"check","full":"hold","expected":"hold"},{"id":"no-report_NONE","attempts":2,"events":"","verified_reply":false,"actual":"await_evidence","last":"hold","full":"hold","expected":"hold"}],"traces":[{"checkpoint":["input","inspect"],"receipts":1,"steps":["inspect_reports","plan_review","save_queue","created"],"restarts":1,"revised":true,"receipt":{"job":"41f4d1341e24e52c2ebbf3d5020f4d9e7f2b41d233273c8b1a6218a59ac23acc","digest":"003083cf1692ade525bb9b8ade6e7587742c9fe5d60900ea8ca78ab2f25692f8"},"queue":[{"action":"suppress_contact","draft":"","lead":"case-917","unmatched":0}],"sent":0},{"checkpoint":["input","inspect","decide"],"receipts":1,"steps":["inspect_reports","plan_review","save_queue","resume","save_queue","created"],"restarts":1,"revised":false,"receipt":{"job":"17688c48c48aad74bf033c987ace22f629dbeb768c40a0f0bc77edb08f5815a5","digest":"497b11071cfbfd9b43e5c95b856766a4ed9a2c2beb23f56ec00dee8d85973538"},"queue":[{"action":"review_price","draft":"Happy to put a quote together. Which system should the pilot connect to, and roughly how many records would it process each week?","lead":"case-917","unmatched":0}],"sent":0},{"restarts":1,"revised":false,"receipt":{"job":"05428b5d37ac0fb07e163a56f180855884eb66ace7afb3be2fb3e1a22731a4cb","digest":"89e3352379931a74cc8a37c6b3a744a6950a0a5260184f1a6179d58832cc0a19"},"queue":[{"action":"review_meeting","draft":"Happy to walk you through it. What time zone are you in, and which two windows would work for a short demo?","lead":"case-917","unmatched":0}],"sent":0,"steps":["inspect_reports","plan_review","resume","save_queue","created"],"receipts":1,"checkpoint":["input","inspect","decide"],"control_digest":"89e3352379931a74cc8a37c6b3a744a6950a0a5260184f1a6179d58832cc0a19"}],"table":{"":"await_evidence","A":"await_evidence","B":"await_evidence","D":"await_evidence","R":"review_reply","S":"await_reply","AB":"verify_alternate_contact","AD":"wait_for_mail_server","AR":"review_reply","AS":"await_reply","BD":"await_evidence","BR":"review_reply","BS":"review_conflict","DR":"review_reply","DS":"await_reply","RS":"review_reply","ABD":"verify_alternate_contact","ABR":"review_reply","ABS":"review_conflict","ADR":"review_reply","ADS":"await_reply","ARS":"review_reply","BDR":"review_reply","BDS":"review_conflict","BRS":"review_reply","DRS":"review_reply","ABDR":"review_reply","ABDS":"review_conflict","ABRS":"review_reply","ADRS":"review_reply","BDRS":"review_reply","ABDRS":"review_reply"}}, $=id=>document.getElementById(id);
+const make=(tag,s)=>{let e=document.createElement(tag);e.textContent=s;return e};
+const tabs=Array.from(document.querySelectorAll('nav button'));
+const words=s=>s.replaceAll('_',' ');
+function run(i){
+ const r=data.traces[i],row=r.queue[0];
+ tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ $('path').replaceChildren();
+ const story=[
+ ['Buyer message', i===2?'“Could we schedule a call for next Tuesday?”':'“Can you send a price estimate for the Porto installation?”'],
+ [r.revised?'Worker stopped after inspection':'Worker stopped after decision','The worker was stopped before it could issue a receipt.'],
+ ['While offline',r.revised?'“Please remove me from your list.”':'No new messages arrived.'],
+ ['Recovery',r.revised?'The input changed. The worker evaluated the new request.':'The worker resumed the saved decision without planning twice.']];
+ story.forEach(([a,b],j)=>{const li=make('li',''),block=make('div','');block.append(make('small',a),make('p',b));li.append(make('span',j+1),block);$('path').append(li)});
+ $('num').textContent='Run 0'+(i+1)+' / 03';
+ $('action').textContent=row.action==='suppress_contact'?'Contact blocked':row.action==='review_price'?'Review the quote':row.action==='review_meeting'?'Review the call request':words(row.action).replace(/^./,x=>x.toUpperCase());
+ $('why').textContent=row.draft?'Draft for human review · “'+row.draft+'”':r.revised?'The buyer opted out. The review queue has no draft.':'No draft was prepared. A person needs to review the message.';
+ $('counts').replaceChildren(...[r.restarts+' restart',r.receipts+' receipt',r.sent+' sent'].map(x=>make('span',x)));
+ $('raw').textContent=JSON.stringify(r,null,2);
+ const receipt=$('action').parentElement;receipt.classList.remove('arrive');void receipt.offsetWidth;receipt.classList.add('arrive')
+}
+tabs.forEach((b,i)=>b.onclick=()=>run(i));run(0);
+const events={A:'First address bounced',B:'Second address bounced',D:'Second delivery delayed',S:'Second message delivered',N:'Untrusted text',X:'Unknown recipient'};
+const reasons={verify_alternate_contact:'All attempted addresses failed. A person can verify an alternative before any further contact.',await_evidence:'At least one attempt has no matching report yet. Repeated notices about another address cannot fill that gap.',wait_for_mail_server:'The second delivery is still pending. Give the mail server time to resolve it.',await_reply:'The second delivery succeeded. An old bounce does not undo a successful delivery.',review_reply:'A verified response takes priority. Let a person review the conversation.',review_conflict:'Two reports disagree about the same address. A person should resolve the conflict.'};
+const sel=$('scenario'),cases=data.cases;cases.forEach((c,i)=>sel.add(new Option(String(i+1).padStart(2,'0')+' / '+c.id.replaceAll('-',' ').replace('_',' · '),i)));
+function choose(i){
+ sel.value=i; const c=cases[i];$('sequence').replaceChildren(make('b',c.attempts+' attempt'+(c.attempts===1?'':'s')));
+ for(const k of c.events)$('sequence').append(make('span',events[k]));
+ if(!c.events)$('sequence').append(make('span','No reports'));
+ if(c.verified_reply)$('sequence').append(make('span','Verified reply'));
+ $('results').replaceChildren();
+ for(const [title,result] of [['Last notice',c.last],['Full history',c.full]]){
+ const match=result===c.expected,div=make('div','');div.className='outcome'+(match?'':' wrong');
+ div.append(make('b',title+' / '+(match?'Match':'Mismatch')),make('strong',result==='check'?'Check another address':'Hold off'));$('results').append(div)}
+ $('reason').textContent=c.events==='X'?'The notice belongs to a different recipient. It cannot establish a failed delivery.':c.events==='N'?'A request embedded in untrusted text is not delivery evidence.':c.events===''?'No report is available yet. Wait for evidence.':reasons[c.actual]
+}
+sel.onchange=()=>choose(sel.selectedIndex);
+$('next').onclick=()=>{for(let n=1;n<=cases.length;n++){let i=(sel.selectedIndex+n)%cases.length;if(cases[i].last!==cases[i].expected){choose(i);break}}};choose(cases.findIndex(c=>c.id==='delivered_DSA'));
+const names={...events,R:'Verified reply'};
+const decisions={verify_alternate_contact:'Verify another address',await_evidence:'Wait for evidence',wait_for_mail_server:'Wait for the server',await_reply:'Wait for a reply',review_reply:'Review the reply',review_conflict:'Resolve the conflict'};
+const notices=Array.from(document.querySelectorAll('[data-key]'));
+let trail=[];
+function updateDesk(){
+ const key=[...new Set(trail.filter(k=>k!=='N'&&k!=='X'))].sort().join('');
+ const result=data.table[key],ignored=trail.filter(k=>k==='N'||k==='X').length;
+ $('size').textContent=trail.length+' / 8 events'+(trail.length===8?' · Undo or clear to continue':'');
+ $('history').replaceChildren(...trail.map((k,i)=>make('div',String(i+1).padStart(2,'0')+'  '+names[k])));
+ if(!trail.length)$('history').textContent='No reports yet';
+ $('verdict').textContent=decisions[result];
+ $('explain').textContent=reasons[result];
+ $('ignored').textContent=ignored?ignored+' excluded · Text alone and reports for unknown recipients cannot change this decision.':'';
+ $('clear').disabled=$('undo').disabled=!trail.length;
+ notices.forEach(b=>b.disabled=trail.length===8);
+}
+notices.forEach(b=>b.onclick=()=>{if(trail.length<8)trail.push(b.dataset.key);updateDesk()});
+$('clear').onclick=()=>{trail=[];updateDesk()};
+$('undo').onclick=()=>{trail.pop();updateDesk()};
+$('example').onclick=()=>{trail=['A','D','S','B'];updateDesk()};
+updateDesk();
+</script></html>
